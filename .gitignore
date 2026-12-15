@@ -1,0 +1,10 @@
+.env
+.env.*
+.openai/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+target/
+node_modules/
+Classic/dist/

@@ -1,0 +1,14 @@
+#arena{border:1px solid #54383d;background:radial-gradient(ellipse at center,#281a29,#0d0d14 75%);padding:16px;border-radius:10px}
+.matchup{display:flex;justify-content:space-between;gap:12px;color:var(--gold);font:600 16px Title,serif}
+.matchup span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#orbits{position:relative}#orbits svg{width:100%;display:block;margin:6px 0}
+#phase{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#19121d;padding:4px 8px;text-align:center;color:#fae2bd;font-size:clamp(12px,3vw,17px);white-space:nowrap}
+#battleTotals>div:last-child{text-align:right}#battleTotals small{display:block}
+#scrub{margin:14px 0;cursor:pointer}#arena button{font-size:14px;padding:7px 10px}
+#arena+.form input:invalid{border-color:var(--red)}
+.ascRow{display:grid;grid-template-columns:2fr 2fr 1fr auto;align-items:end;gap:8px;margin-bottom:10px}.ascRow label{min-width:0}
+.hero .row,.dialogTop,.dialogFoot{flex-wrap:wrap}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.hero .row button{white-space:nowrap}
+@media(max-width:650px){.ascRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero .row button{padding:8px}.hero .row button svg{display:none}.dialogFoot button{padding:8px 10px}.dialogTop h2{font-size:17px}.hero .row{gap:5px}}

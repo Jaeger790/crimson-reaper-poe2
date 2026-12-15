@@ -1,0 +1,447 @@
+{
+  "format": "crimson-reaper-5",
+  "patch": "1.0",
+  "build": {
+    "name": "Mapping · Reaper",
+    "notes": "Use Chain II for pack coverage and Considered Casting on Bonestorm for rares. Swap 47307 for 22290 only with reliable recent critical hits. Check the required sockets and granted skill levels in game. Compare with Endgame for a four-support option.",
+    "base": {
+      "lvl": 100,
+      "quest": 24,
+      "spirit": 100,
+      "penalty": 60,
+      "life": 0,
+      "mana": 0,
+      "baseReg": 35,
+      "str": 0,
+      "dex": 0,
+      "int": 0,
+      "charm": 1
+    },
+    "enc": {
+      "arm": 22000,
+      "cold": 40,
+      "chaos": 25,
+      "pin": 5,
+      "freeze": 0,
+      "full": 25,
+      "rolls": 1.5,
+      "steps": 10,
+      "hit": 80,
+      "delay": 0.35,
+      "leech": 70,
+      "up": 70,
+      "pickup": 0.2,
+      "vig": 60,
+      "cast": 70,
+      "boss": 1
+    },
+    "gear": {
+      "Main hand": {
+        "name": "Carved Wand",
+        "stats": {
+          "spell": 88,
+          "speed": 16,
+          "crit": 33,
+          "physicalLv": 2
+        },
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Off hand": {
+        "name": "Runed Focus",
+        "stats": {
+          "es": 196,
+          "spell": 50,
+          "bonus": 22,
+          "gemLv": 1
+        },
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Helmet": {
+        "name": "Silk Circlet",
+        "stats": {
+          "es": 230,
+          "life": 95,
+          "int": 25,
+          "ice": 36,
+          "light": 29
+        },
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Body armour": {
+        "name": "Woven Robe",
+        "stats": {
+          "es": 545,
+          "life": 124,
+          "fire": 38,
+          "chaos": 24
+        },
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Gloves": {
+        "name": "Embroidered Gloves",
+        "stats": {
+          "es": 114,
+          "life": 89,
+          "light": 39,
+          "fire": 29,
+          "str": 24
+        },
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Boots": {
+        "name": "Silk Slippers",
+        "stats": {
+          "move": 30,
+          "es": 98,
+          "life": 86,
+          "ice": 39,
+          "chaos": 29
+        },
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Amulet": {
+        "name": "Gold Amulet",
+        "stats": {
+          "spell": 37,
+          "str": 36,
+          "dex": 15,
+          "life": 82,
+          "light": 32
+        },
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Belt": {
+        "name": "Heavy Belt",
+        "stats": {
+          "str": 36,
+          "life": 135,
+          "fire": 36,
+          "ice": 34,
+          "chaos": 29
+        },
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Ring I": {
+        "name": "Ruby Ring",
+        "stats": {
+          "life": 79,
+          "fire": 40,
+          "light": 38,
+          "chaos": 19,
+          "manaReg": 32
+        },
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Ring II": {
+        "name": "Sapphire Ring",
+        "stats": {
+          "life": 85,
+          "ice": 33,
+          "mana": 105,
+          "chaos": 21,
+          "manaReg": 42
+        },
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Life flask": {
+        "name": "Life flask",
+        "stats": {},
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Mana flask": {
+        "name": "Mana flask",
+        "stats": {},
+        "notes": "",
+        "raw": "",
+        "unread": []
+      },
+      "Charm I": {
+        "name": "Freeze charm",
+        "stats": {},
+        "notes": "",
+        "raw": "",
+        "unread": []
+      }
+    },
+    "stash": [],
+    "gems": [
+      {
+        "name": "Exsanguinate",
+        "level": 20,
+        "q": 0,
+        "links": [
+          "Brutality II",
+          "Rapid Casting II",
+          "Heft",
+          "Efficiency II",
+          "Chain II"
+        ],
+        "on": true,
+        "life": null,
+        "mana": null,
+        "notes": ""
+      },
+      {
+        "name": "Bonestorm",
+        "level": 20,
+        "q": 0,
+        "links": [
+          "Brutality II",
+          "Rapid Casting II",
+          "Physical Mastery",
+          "Efficiency II",
+          "Considered Casting"
+        ],
+        "on": true,
+        "life": null,
+        "mana": null,
+        "notes": ""
+      },
+      {
+        "name": "Vulnerability",
+        "level": 20,
+        "q": 0,
+        "links": [
+          "Focused Curse",
+          "Efficiency II"
+        ],
+        "on": true,
+        "life": null,
+        "mana": null,
+        "notes": ""
+      },
+      {
+        "name": "Bone Cage",
+        "level": 20,
+        "q": 0,
+        "links": [
+          "Magnified Area I",
+          "Efficiency I"
+        ],
+        "on": true,
+        "life": null,
+        "mana": null,
+        "notes": ""
+      },
+      {
+        "name": "Life Remnants",
+        "level": 20,
+        "q": 0,
+        "links": [],
+        "on": true,
+        "life": null,
+        "mana": null,
+        "notes": ""
+      },
+      {
+        "name": "Blood Reservoir",
+        "level": 20,
+        "q": 0,
+        "links": [],
+        "on": true,
+        "life": null,
+        "mana": null,
+        "notes": ""
+      },
+      {
+        "name": "Convalescence",
+        "level": 20,
+        "q": 0,
+        "links": [
+          "Clarity I"
+        ],
+        "on": true,
+        "life": null,
+        "mana": null,
+        "notes": ""
+      },
+      {
+        "name": "Arctic Armour",
+        "level": 20,
+        "q": 0,
+        "links": [],
+        "on": true,
+        "life": null,
+        "mana": null,
+        "notes": ""
+      },
+      {
+        "name": "Time of Need",
+        "level": 12,
+        "q": 0,
+        "links": [],
+        "on": true,
+        "life": null,
+        "mana": null,
+        "notes": ""
+      }
+    ],
+    "tree": {
+      "normal": [
+        "4739",
+        "18845",
+        "1755",
+        "41965",
+        "51184",
+        "22314",
+        "51968",
+        "51335",
+        "29502",
+        "36302",
+        "22290",
+        "48821",
+        "5501",
+        "32404",
+        "15618",
+        "57710",
+        "40783",
+        "63009",
+        "37593",
+        "63739",
+        "53975",
+        "33254",
+        "55104",
+        "19125",
+        "8616",
+        "46819",
+        "3472",
+        "56640",
+        "10398",
+        "13909",
+        "62679",
+        "40985",
+        "4456",
+        "34058",
+        "59376",
+        "1543",
+        "14096",
+        "44293",
+        "46358",
+        "30979",
+        "8631",
+        "32660",
+        "24483",
+        "19240",
+        "4847",
+        "6294",
+        "52429",
+        "58930",
+        "14934",
+        "44733",
+        "1433",
+        "48530",
+        "39130",
+        "14294",
+        "26682",
+        "59256",
+        "36286",
+        "41130",
+        "31238",
+        "48552",
+        "44495",
+        "50104",
+        "32745",
+        "40276",
+        "60241",
+        "58183",
+        "21245",
+        "61179",
+        "57178",
+        "23382",
+        "17505",
+        "28774",
+        "10295",
+        "39037",
+        "11672",
+        "48030",
+        "41372",
+        "6715",
+        "116",
+        "62436",
+        "3215",
+        "47177",
+        "8569",
+        "49046",
+        "4203",
+        "59603",
+        "62159",
+        "57110",
+        "46034",
+        "50574",
+        "19426",
+        "15443",
+        "30555",
+        "53960",
+        "49220",
+        "4157",
+        "34168",
+        "14725",
+        "34233",
+        "41029",
+        "25557",
+        "4059",
+        "18744",
+        "60324",
+        "1506",
+        "42339",
+        "60974",
+        "44223",
+        "20024",
+        "55088",
+        "10382",
+        "22152",
+        "15304",
+        "16466",
+        "41645",
+        "6490",
+        "14082",
+        "8831",
+        "517",
+        "9642",
+        "14666",
+        "2254",
+        "58362"
+      ],
+      "asc": [
+        "59342",
+        "23416",
+        "62388",
+        "26282",
+        "48551",
+        "52703",
+        "30071",
+        "27667"
+      ]
+    },
+    "attrs": {},
+    "owned": {
+      "normal": 0,
+      "asc": 0
+    },
+    "mode": "plan",
+    "ascended": true,
+    "main": "Exsanguinate"
+  }
+}
