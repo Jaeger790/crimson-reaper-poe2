@@ -6,8 +6,10 @@ const textMods={'block chance':'blockP','critical hit chance for attacks':'attac
 const singles={'armour':'armour','evasion rating':'evasion','maximum life':'life','maximum mana':'mana','maximum energy shield':'es','strength':'str','dexterity':'dex','intelligence':'int','spirit':'spirit','fire resistance':'fire','cold resistance':'ice','lightning resistance':'light','chaos resistance':'chaos'};
 function interpret(orig,item=false){
  const s=orig.toLowerCase().replace(/\s*\((?:implicit|enchant|rune|crafted|desecrated|augmented)\)/g,'').replace(/\s+/g,' ').trim();let m;
+ if(item&&(m=s.match(/^(\d+(?:\.\d+)?)% more spell damage$/)))return {moreSpell:+m[1]};
  if((m=s.match(/^([+-]?[\d.]+)% (increased|reduced) (.+)$/))&&Object.hasOwn(textMods,m[3])){
  let k=textMods[m[3]];
+ if(item&&['critical spell damage bonus','critical damage bonus for spells'].includes(m[3]))k='spellBonus';
  if(item&&['pctES','crit','globalCrit'].includes(k)&&['energy shield','critical hit chance'].includes(m[3]))return null;
  return {[k]:+m[1]*(m[2]==='reduced'?-1:1)}
  }
@@ -36,10 +38,16 @@ function sumInto(a,v){for(let [k,x] of Object.entries(v||{}))if(Object.hasOwn(al
 const damageNames=['Physical','Cold','Fire','Lightning','Chaos'],stems=['Phys','Cold','Fire','Light','Chaos'];
 function parseGear(text){
  const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),data={name:'',stats:{},raw:text,notes:'',unread:[]};
+ if(lines.filter(s=>/^Item Class:/i.test(s)).length>1||lines.filter(s=>/^Rarity:/i.test(s)).length>1)throw Error('Paste one item per card.');
  let r=lines.findIndex(x=>/^Rarity:/i.test(x)),end=lines.findIndex(x=>/^-{3,}/.test(x)),consumed=0;
  if(r>=0&&end>r)data.name=lines.slice(r+1,end).join(' · ').slice(0,100);
  for(let i=0;i<lines.length;i++){
- let s=lines[i],m;
+ // Advanced clipboard text includes affix metadata and the roll range after each value.
+ let s=lines[i].replace(/(\d)\(\s*[+-]?[\d.]+\s*[-–—]\s*[+-]?[\d.]+\s*\)/g,'$1'),m;
+ if(/^\{.*\}$/.test(s))continue;
+ if(/^Grants Skill:\s*Level \d+ (Bone Blast|Reap|Exsanguinate)$/i.test(s))continue;
+ if(/^\d+% increased Light Radius$/i.test(s))continue;
+ if(/^Rarity: Unique$/i.test(lines[r]||'')&&/^---/.test(lines[i-1]||'')&&i===lines.length-1&&!/\d/.test(s)&&/[.!?]$/.test(s))continue;
  if(/^Item Class: (Two Hand|Staves|Quarterstaves|Bows|Crossbows)/i.test(s))data.stats.two=1;
  if((m=s.match(/^(Cold|Fire|Lightning|Chaos) Damage:\s*([\d,]+)\s*[-–]\s*([\d,]+)/i))){
  const k=stems[damageNames.findIndex(n=>n.toLowerCase()===m[1].toLowerCase())];data.stats['atk'+k]=(+m[2].replaceAll(',','') + +m[3].replaceAll(',',''))/2;consumed++;continue}
@@ -85,11 +93,13 @@ function active(b,v){return v==='asc'&&!b.ascended?[]:b.mode==='owned'?b.tree[v]
 function evaluate(b,enc=b.enc){
  let a=Object.fromEntries(Object.keys(allStats).map(x=>[x,0])),normal=active(b,'normal'),asc=active(b,'asc'),ids=[...normal,...asc],has=x=>ids.includes(x),other=[],warnings=[],req={int:0,str:0,dex:0,lvl:1},need={int:0,str:0,dex:0},g={},reserve=0,base=b.base;
  const warn=(msg,tab='Overview',sev=1)=>warnings.push({msg,tab,sev});
+ let moreSpellFactor=1;
  const equipped=Object.entries(b.gear),socket=normal.some(i=>N[i].t==='jewel');
  for(let [slot,item]of equipped){
  if(slot==='Jewel'&&!socket){warn('Allocate a jewel socket to count the equipped jewel.','Passives',2);continue}
  if(/Charm|flask/.test(slot))continue;
  sumInto(a,item.stats);
+ moreSpellFactor*=Math.max(0,pct(item.stats.moreSpell||0));
  for(let [k,id]of Object.entries({int:'rInt',str:'rStr',dex:'rDex',lvl:'rLvl'}))req[k]=Math.max(req[k],num(item.stats[id]));
  if(item.unread?.length)warn(slot+' has '+item.unread.length+' item lines to review.','Equipment')
  }
@@ -105,6 +115,7 @@ function evaluate(b,enc=b.enc){
  let res=[a.fire,a.ice,a.light,a.chaos].map((x,i)=>x-(i===3?0:base.penalty));
  const weapon=b.gear['Main hand'],weaponText=[weapon?.name,weapon?.raw].join(' ');
  if(/staff|crossbow/i.test(weaponText)&&b.gear['Off hand'])warn('This weapon requires an empty off hand. The preview still includes both items.','Equipment',2);
+ a.moreSpellFactor=moreSpellFactor;a.conv=clamp(a.conv,0,100);
  a.crit+=a.globalCrit;a.speed+=a.skillSpeed;a.spell+=a.globalDamage;let activeNames=b.gems.filter(x=>x.on).map(x=>x.name),hasGem=n=>activeNames.includes(n),uniqueBuff=new Set();
  let extras=0;
  for(let x of b.gems){
@@ -112,7 +123,9 @@ function evaluate(b,enc=b.enc){
  let granted=[EX,LR,BR,'Reap','Bone Blast'].includes(n),bon=(isSpell?a.levels+(granted?0:a.gemLv):0)+(isPhys&&isSpell?a.physicalLv:0)+(type==='Cold'?a.coldLv:0)+(link('Physical Mastery')||link('Cold Mastery')?1:0);
  if(isAttack(n))bon=a.atkLv;
  else if(extended[n])bon+=({Fire:a.flameLv,Lightning:a.shockLv,Chaos:a.voidLv}[type]||0)+(link(type+' Mastery')&&type!=='Cold'?1:0);
- let rows=L[n],lv=clamp(Math.floor(x.level+bon),rows[0][0],40),row=rows[lv-rows[0][0]],native=rows[x.level-rows[0][0]];
+ const grant=weapon?.raw?.match(/^Grants Skill:\s*Level (\d+) (Bone Blast|Reap|Exsanguinate)\s*$/im);
+ const baseLevel=grant&&grant[2].toLowerCase()===n.toLowerCase()&&!(n===EX&&has('26282'))?+grant[1]:x.level;
+ let rows=L[n],lv=clamp(Math.floor(baseLevel+bon),rows[0][0],40),row=rows[lv-rows[0][0]],native=rows[clamp(baseLevel-rows[0][0],0,rows.length-1)];
  let rq={lvl:native[1]||1,int:[LR,BR].includes(n)?0:n==='Time of Need'?native[3]:native[2],str:n==='Time of Need'?native[2]:0,dex:['Ghost Dance','Lingering Illusion'].includes(n)?native[3]:0};
  if(isAttack(n)){rq.str=native[5];rq.dex=native[6]}
  let costFactor=p.reduce((v,s)=>v*supports[s][1],1),reserved=Math.ceil((sp+p.reduce((v,s)=>v+supports[s][2],0))/Math.max(.01,pct(a.resEff+(n==='Blasphemy'?x.q*.5:0)))-1e-8);
@@ -123,7 +136,7 @@ function evaluate(b,enc=b.enc){
  for(let k of Object.keys(req))req[k]=Math.max(req[k],rq[k]);
  for(let s of p){need[supports[s][0]]+=5;if(supports[s][2]){if(uniqueBuff.has(s))warn(s+' is counted once for its effect. Verify stacking.','Gems');uniqueBuff.add(s)}}
  reserve+=reserved;
- if(lv!==x.level+bon)warn(n+' level was limited to the available data.','Gems');
+ if(lv!==baseLevel+bon)warn(n+' level was limited to the available data.','Gems');
  if(['Archmage','Cast on Critical','Grim Feast','Mana Remnants','Ghost Dance','Lingering Illusion'].includes(n))extras++;
  }
  const on=n=>g[n]?.on&&g[n].available;
@@ -135,7 +148,7 @@ function evaluate(b,enc=b.enc){
  for(let z of Object.values(g)){
  if(!z.on||!z.available||!z.time)continue;
  const n=z.name,p=s=>z.links.includes(s),cold=z.type==='Cold',area=n!==BO&&n!==EX&&n!=='Frostbolt',bonestorm=n===BO;
- let chance=clamp((has('26383')?15:z.crit)*pct(a.crit)/100,0,1),mult=2+(a.bonus+a.unique*enc.boss)/100;
+ let chance=clamp((has('26383')?15:z.crit)*pct(a.crit)/100,0,1),mult=2+(a.bonus+a.spellBonus+a.unique*enc.boss)/100;
  z.chance=chance*100;
  let r=1-(1-chance)**(4*enc.rolls),l=1-(1-chance)**(8*enc.rolls);
  const speed=recent=>Math.max(.01,pct(a.speed+(p('Rapid Casting II')?20:p('Rapid Casting I')?15:0)+a.full*enc.full/100+a.rs*recent)*(p('Considered Casting')?.85:1)*(bonestorm?pct(z.q/2):1));
@@ -159,7 +172,7 @@ function evaluate(b,enc=b.enc){
   (cold?0:raw)+a.flat,(cold?raw:0)+a.flatCold,a.flatFire,a.flatLight,a.flatChaos,
   a.gain,bonus,a.pinned,a.extra,a.coldGain,a.gainCold,p('Cold Attunement'),pure,
   inc,a.recent,a.long,a.pin,a.phys,a.elem,a.cold,a.flameDmg,a.lightDmg,a.chaosDmg,
-  more,aoe,arm,has('15287'),enc.cold,a.coldPen,has('4959'),sc.fireRes,sc.lightningRes,enc.chaos,
+  more*a.moreSpellFactor,aoe,arm,has('15287'),enc.cold,a.coldPen,has('4959'),sc.fireRes,sc.lightningRes,enc.chaos,
   enc.freeze/100,a.frozen,n===ICE?z.q:0,r,l,enc.pin/100,chance,mult,z.time,speed(0),speed(1),n==='Frost Bomb'?6:0));
  z.parts=out.slice(0,5);z.hit=out[5];z.rate=out[6]
  }
@@ -192,5 +205,5 @@ function evaluate(b,enc=b.enc){
  if(!has('23416')&&b.ascended)warn('Vitality Siphon is missing. Watch life costs.','Passives');
  if(equipped.filter(([s])=>s.startsWith('Charm')).length>base.charm)warn('More charms than available belt slots.','Equipment',2);
  warnings.sort((x,y)=>y.sev-x.sev);
- return {dps,a,life,mana,es,pool:life+es,spirit,reserve,free:spirit-reserve,res,str,int,dex,g,main,cycle,duration,consume,hit:main?.hit||0,rate:main?.rate||0,balance,mbal,drain,mdrain,regen,globe,leech,budget,points:normal.length,asc:b.path?.entries.length??asc.length,arm,other,warnings,req,need,crit:main?.chance||0,bonus:a.bonus+a.unique*enc.boss,speed:a.speed,fire:res[0],ice:res[1],light:res[2],chaos:res[3],move:a.move,...defence(b,a,life,es,res)}
+ return {dps,a,life,mana,es,pool:life+es,spirit,reserve,free:spirit-reserve,res,str,int,dex,g,main,cycle,duration,consume,hit:main?.hit||0,rate:main?.rate||0,balance,mbal,drain,mdrain,regen,globe,leech,budget,points:normal.length,asc:b.path?.entries.length??asc.length,arm,other,warnings,req,need,crit:main?.chance||0,bonus:a.bonus+a.unique*enc.boss+((b.tech?main.spell:!isAttack(main?.name))?a.spellBonus:0),speed:a.speed,fire:res[0],ice:res[1],light:res[2],chaos:res[3],move:a.move,...defence(b,a,life,es,res)}
 }

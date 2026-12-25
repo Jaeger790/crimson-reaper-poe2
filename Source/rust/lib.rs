@@ -2,6 +2,7 @@
 //! small, fixed output vectors copied by the browser before the next call.
 mod atlas;
 mod encounter;
+mod grade;
 mod view;
 type F = f64;
 fn pct(n: F) -> F {

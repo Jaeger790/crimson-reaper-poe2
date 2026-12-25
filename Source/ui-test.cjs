@@ -46,5 +46,36 @@ for(let i of B.tree.normal.slice(0,20)){
 const attr=B.tree.normal.find(i=>N[i].t==='attribute');
 if(attr)for(const [k,v]of [['Intelligence',4],['Strength',2],['Dexterity',3]]){B.attrs[attr]=k;assert.equal(symbolOf(attr),v)}
 console.log('Gear, path, attribute, and symbol checks passed.',symbols.size,'active symbol families');
+{
+ const lines=(...x)=>x.join(String.fromCharCode(10));
+ const testWand=lines('Item Class: Wands','Rarity: Rare','Dawn Splinter','Ash Wand','--------',
+   'Requires: Level 26','--------','Grants Skill: Level 7 Bone Blast','--------',
+   '{ Prefix Modifier (Tier: 2) }','32(30-35)% more Spell Damage','+14(13-17) to Intelligence',
+   '18(16-20)% increased Critical Spell Damage Bonus','17% of Spell Mana Cost Converted to Life Cost','Unknown special effect');
+ const parsed=duelRead(testWand,'Helmet');
+ assert.equal(parsed.type,'Main hand');
+ assert.deepEqual(parsed.item.stats,{rLvl:26,moreSpell:32,int:14,spellBonus:18,conv:17});
+ assert.deepEqual(parsed.item.unread,['Unknown special effect']);
+ assert.throws(()=>duelRead(lines(testWand,testWand),'Helmet'),/one item/);
+ assert.throws(()=>duelRead('not an item','Gloves'),/recognized/);
+ const build=validate(fresh('Blood surge')), beforeDuel=JSON.stringify(build);
+ const robe=(...mods)=>duelRead(lines('Item Class: Body Armours','Rarity: Rare','Solstice','Silk Robe','--------',...mods),'Main hand');
+ const project=card=>evaluate(validate(pickupBuild(build,card.type,card.item)));
+ const left=project(robe('+300 to maximum Life','20% increased Spell Damage'));
+ const right=project(robe('+40% to Fire Resistance','45% increased Spell Damage'));
+ assert.equal(duelStat('life',left,right).amount,'−300');
+ assert.equal(duelStat('fire',left,right).amount,'+40%');
+ assert(duelStat('fire',{fire:80},{fire:85}).line.includes('capped'));
+ assert(duelStat('fire',{fire:60},{fire:85}).line.includes('+15% effective'));
+ assert.equal(duelStat('flatFire',left,project(robe('Adds 30 to 50 Fire Damage to Spells'))).amount,'+40');
+ assert(right.dps>left.dps);
+ assert.equal(gearGrade(left,left,'Physical',.5).letter,'C');
+ assert.equal(gearGrade(right,left,'Fire',.5).score,-gearGrade(left,right,'Fire',.5).score);
+ const rendered=compareOutput(left,right,'Physical',.5,['<em>'],true);
+ assert(rendered.includes('−300')&&rendered.includes('+40%')&&rendered.includes('PARTIAL ESTIMATE')&&rendered.includes('&lt;em&gt;')&&!/undefined|NaN/.test(rendered));
+ assert(compareOutput(left,right,'Physical',.5,[],false,true).includes('Check requirements'));
+ assert.equal(JSON.stringify(build),beforeDuel);
+ console.log('Gear comparison parser, deltas, grade and isolation checks passed.');
+}
 console.log('Source assembly and view render checks passed.');
 `);

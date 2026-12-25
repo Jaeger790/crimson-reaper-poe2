@@ -50,13 +50,23 @@ fn template(parts: &[&str]) -> String {
  <div class="tip" id="tip" hidden></div></div>
  <div class="panel treepanel" id="side"></div></div>"#
         ),
-        ["pickup", slots, types, manual] => format!(
-            r#"<div class="duo pickfields">
- <label>Replace<select id="pickSlot">{slots}</select></label>
- <label>Incoming hit<select id="pickKind">{types}</select></label></div>
- <label class="gap">Paste an English item copied in game with Ctrl+C<textarea rows="3" maxlength="30000" id="pickText" placeholder="Paste here to detect the slot and compare instantly"></textarea></label>
- <div class="picktools"><select id="pickSample" aria-label="Choose from stash or examples"></select>{manual}</div>
- <div id="pickResult" aria-live="polite"></div>"#
+        ["pickup", slots, types, left, swap, right] => format!(
+            r#"<div class="duel">
+ <div class="duelSettings">
+ <label>Gear slot<select id="pickSlot">{slots}</select></label>
+ <label>Incoming damage<select id="pickKind">{types}</select></label>
+ <label>Priority<select id="pickFocus"><option value="0.5">Balanced</option><option value="0.75">Damage</option><option value="0.25">Survival</option></select></label>
+ </div>
+ <div class="duelGrid">{left}<div class="switcher">{swap}</div>{right}</div>
+ <div id="pickResult" aria-live="polite" aria-atomic="true"></div></div>"#
+        ),
+        ["itemcard", key, heading, buttons, placeholder, selector, editor] => format!(
+            r#"<section class="itemFrame" id="frame{key}">
+ <div class="frameHead"><b>{key}</b><span>{heading}</span>{buttons}</div>
+ <div class="itemFacts" id="facts{key}"></div>
+ <label class="pasteArea">Paste item {key}<textarea id="paste{key}" rows="2" maxlength="30000" spellcheck="false" placeholder="{placeholder}"></textarea></label>
+ <div class="cardMenu">{selector}{editor}</div>
+ <div id="edit{key}" hidden></div></section>"#
         ),
         ["outcome", code, message, offence, defence] => {
             let verdict = match *code {

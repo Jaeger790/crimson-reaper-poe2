@@ -6,7 +6,17 @@ To run a local web server from the project root, use `python3 -m http.server 800
 
 ## What changed in VIII
 
-VII profiles, import files and local storage remain compatible. Compare gear under Overview uses the current build and a single replacement, with the same incoming hit on both sides. Pick a different damage type to test a resistance. Green and red arrows show changes to projected damage and average effective HP. A trade-off means one rises and the other falls. Unsupported lines and requirements need review. Use Armoury for multiple staged changes. The item's previous occupant goes to the stash on equip. Undo reverses the swap.
+VII profiles, import files and local storage remain compatible.
+
+### Compare gear
+
+Open **Overview → Compare gear**. Copy an item in game and paste its English text into either card. A starts with your equipped gear. Paste a second item into B or choose from the stash and examples. The builder tests each item in the same slot on your current character. Swap reverses the comparison. Only **Equip B** and **Stash B** save changes. Equipping moves replaced gear into the stash. Use Armoury for multiple staged changes.
+
+Read the changes as B minus A. Resistance changes show uncapped points, with a note when the cap limits the benefit. Effective HP uses the selected incoming hit. Expand unscored lines to see which effects the estimate omits.
+
+Balanced gives equal weight to projected DPS and defence. Damage or Survival gives the chosen priority 75% weight. Half the defence score comes from effective HP against the selected damage type and the rest is divided evenly across the other four types. Each change is measured relative to the mean of both values, so swapping cards reverses the score. A+, A and B indicate upgrades, C a sidegrade, and D and F downgrades. Recovery, utility and conditional effects outside the model can affect your choice.
+
+### Passive tree
 
 Passives → Symbols filters by effect. The outer frame encodes rank, the small upper badge indicates a second effect, and the numbered tab shows allocation order. Each node has its own seeded facets and grain. The atlas infers its symbols from names and modifiers. The exact text remains available in the panel. Symbols do not imply that a modifier is scored. The route and selection animations follow the reduced motion preference.
 

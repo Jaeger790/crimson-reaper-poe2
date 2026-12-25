@@ -48,8 +48,8 @@ function extraSkillDamage(z,b,a,enc,arm,sc){
  const inc=attack?a.globalDamage+a.attack+(melee?a.melee:0):a.spell+(z.lifeCost?a.costSpell:0);
  const speed=attack?(a.aps||0)*src.as/100*pct(a.attackSpeed+a.skillSpeed+(link('Rapid Attacks II')?25:0)):
    pct(a.speed+(link('Rapid Casting II')?20:link('Rapid Casting I')?15:0)+a.full*enc.full/100+a.rs*(1-(1-p)**(4*enc.rolls)))*(link('Considered Casting')?.85:1)/src.cast;
- const more=(link('Considered Casting')?1.35:1)*(area&&link('Concentrated Area')?1.3:1);
- const mult=Math.max(0,2+(a.bonus+a.unique*enc.boss)/100);
+ const more=(attack?1:a.moreSpellFactor)*(link('Considered Casting')?1.35:1)*(area&&link('Concentrated Area')?1.3:1);
+ const mult=Math.max(0,2+(a.bonus+(attack?0:a.spellBonus)+a.unique*enc.boss)/100);
  const weight=inc+(projectile?a.proj+a.projectile:0)+(area?a.area:0)+(attack?0:a.recent*(1-(1-p)**(4*enc.rolls)))+a.long*(1-(1-p)**(8*enc.rolls));
  const base=attack?Math.max(0,(a.weaponMin+a.weaponMax)/2+a.weapon)*z.row[4]/100:(z.row[4][0]+z.row[4][1])/2;
  let phys=attack?base*(1-portion):a.flat,other=attack?base*portion:base,t=converted||element;

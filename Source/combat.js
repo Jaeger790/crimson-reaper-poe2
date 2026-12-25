@@ -51,7 +51,7 @@ function techniqueResult(b,a,arm,enc){
  const inc=a.globalDamage+(spell?a.spell:a.attack)+(projectile?a.proj+a.projectile:0)+(m.kind==='Melee'?a.melee:0)+(m.kind==='Area spell'?a.area:0)+[a.phys,a.flameDmg+a.elem,a.cold+a.elem,a.lightDmg+a.elem,a.chaosDmg][t]+m.inc;
  const chance=clamp(m.crit*pct((spell?a.crit:a.attackCrit)+a.globalCrit),0,100);
  const resist=[0,sc.fireRes,enc.cold,sc.lightningRes,enc.chaos][t];
- const [raw,hit,uses,rate]=vector(4,core.custom(base,inc,more,t===0,arm,resist,m.pen+(t===2?a.coldPen:0),chance,2+(a.bonus+a.unique*enc.boss)/100,
+ const [raw,hit,uses,rate]=vector(4,core.custom(base,inc,more*(spell?a.moreSpellFactor:1),t===0,arm,resist,m.pen+(t===2?a.coldPen:0),chance,2+(a.bonus+(spell?a.spellBonus:0)+a.unique*enc.boss)/100,
   pct((spell?a.speed:a.attackSpeed)+a.skillSpeed+m.speed)*speed,m.time,m.hits,m.accuracy,m.extra));
  return {name:m.name,hit,chance,rate,uses,seconds:uses?1/uses:0,lifeCost:m.life*cost,manaCost:m.mana*cost,inc,raw,spell}
 }

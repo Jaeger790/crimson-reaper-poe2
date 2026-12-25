@@ -37,3 +37,66 @@
 .results .outcome h3{font-size:16px}
 @media(max-width:640px){.pickfields.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.impactPair,.metrics.summaryMetrics{gap:7px}.gainCard,.itemTile{padding:10px}.gainCard .row,.numline,.itemTile b{font-size:12px}.gainCard .ico,.itemTile .medal{display:none}.summaryMetrics .metric strong{font-size:23px}.summaryMetrics .metric{padding:12px}.outcome .between{flex-wrap:wrap}.gainCard small{font-size:11px}.picktools button{padding:7px}.picktools{gap:6px}#dialog .dialogFoot{gap:5px;padding:9px}#dialog .dialogFoot button{font-size:12px;padding:7px}#dialog .dialogFoot .ico{display:none}}
 @media(prefers-reduced-motion:reduce){.gainCard{animation:none}}
+/* Two independent equipment tooltips */
+#dialog:has(.duel){width:min(980px,97vw);max-height:95dvh;background:#131318;border:1px solid #77604a}
+#dialog:has(.duel) .dialogBody{padding:15px 20px 8px}
+#dialog:has(.duel) :is(.dialogTop,.dialogFoot){padding:12px 20px;background:linear-gradient(110deg,#231d21,#18181e)}
+.duel{--rim:#53443b;--faded:#bcb6b5}
+.duelSettings,.duelGrid,.duelChanges{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.duelSettings label,.pasteArea{font-size:12px;color:var(--faded);font-weight:500}
+.duel select,.duel input,.duel textarea{min-width:0;margin:4px 0 0;padding:8px 10px;font-size:13px;background-color:#0f1015;border:1px solid #413940}
+.duelGrid{position:relative;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:15px 0}
+.itemFrame{--tint:#cbac80;display:flex;flex-direction:column;min-width:0;padding:10px 19px 14px;border-radius:7px;position:relative;isolation:isolate;border:1px solid color-mix(in srgb,var(--tint) 55%,#27212c);background:radial-gradient(ellipse at 9% 0%,color-mix(in srgb,var(--tint) 13%,transparent),transparent 63%),linear-gradient(125deg,#201d22,#13151f 66%);box-shadow:inset 0 0 0 3px #0b0b108c,0 6px 15px #0002}
+.itemFrame:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.3;background:url(data:image/webp;base64,SLATE_WEBP) center/cover;mix-blend-mode:screen}
+.itemFrame[data-rarity=rare]{--tint:#ffe286}
+.itemFrame[data-rarity=unique]{--tint:#ff985d}
+.itemFrame[data-rarity=magic]{--tint:#91beff}
+.itemFrame:focus-within{border-color:var(--tint)}
+.frameHead,.itemIdentity,.rollLine,.cardMenu,.gradeBanner,.duelNotice{display:flex;gap:10px;align-items:center}
+.frameHead{font-size:11px;letter-spacing:1.45px;text-transform:uppercase;color:#ddd6d0;font-weight:600}
+.frameHead>b{display:grid;place-items:center;width:21px;height:21px;border-radius:4px;background:#17131a;border:1px solid var(--tint);color:var(--tint);font-family:Title,serif}
+.frameHead button{margin-left:auto;padding:4px;font-size:11px;color:#c7bdba}
+.frameHead .ico{width:13px;height:13px}
+.itemFacts{flex:1;overflow-wrap:anywhere}
+.itemIdentity{padding:10px 0 12px;gap:14px;border-bottom:1px solid color-mix(in srgb,var(--tint) 28%,transparent);margin-bottom:9px}
+.itemIdentity strong{color:var(--tint);font:600 clamp(15px,1.55vw,21px)/1.25 Title,serif;text-shadow:0 2px 6px #000}
+.itemIdentity small{display:block;text-transform:capitalize;color:#c7bdb6;margin:4px 0 0;font-size:12px}
+.slotArt{width:52px;height:52px;flex:none;display:grid;place-items:center;color:var(--tint);border-radius:6px;border:1px solid var(--tint);box-shadow:inset 0 0 0 3px #0c0b10,inset 0 0 0 4px #e6ad6638,0 3px 12px #0005;background:radial-gradient(ellipse,color-mix(in srgb,var(--tint) 22%,#16111b),#110e14 72%)}
+.slotArt .ico{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--tint) 50%,transparent))}
+.rollLine{justify-content:space-between;color:#b9caf1;font-size:13px;line-height:1.5;padding:1px 0;font-variant-numeric:tabular-nums}
+.rollLine b{color:#e3eaff;font-weight:600}.rollLine.granted,.rollLine.granted b{color:#a2dbbd}
+.duel .missed{margin:6px 0 0;font-size:12px;color:#c9bfbb}
+.duel .missed summary{color:#efbf86;font-size:12px}
+.itemFacts p{font-size:13px;margin:12px 0}
+.pasteArea{display:block;margin-top:10px}
+.duel textarea{display:block;width:100%;resize:vertical;min-height:52px;max-height:148px;font-size:12px;line-height:1.45}
+.duel textarea:focus{border-color:var(--tint)}
+.cardMenu{margin-top:8px}
+.cardMenu select{flex:1;min-width:0;width:0;margin:0}
+.duel .cardMenu button,.duel .row button{font-size:12px;padding:8px 12px}
+.rollEditor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;max-height:210px;overflow:auto}
+.itemFrame [id^=edit]:not([hidden]){display:grid;gap:10px;padding-top:12px}
+.switcher{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:1}
+.duel .switcher button{background:linear-gradient(145deg,#44352b,#221d22);border:1px solid #b18a58;width:37px;height:37px;padding:0;border-radius:50%;color:#f1c990;box-shadow:0 2px 9px #0009}
+.duel .switcher .btntext{display:none}
+.duel .switcher button:enabled:hover{background:#644531;transform:rotate(180deg);transition:transform .28s ease}
+.gradeBanner{padding:12px 16px;gap:15px;border:1px solid #645342;border-radius:7px 7px 0 0;background:linear-gradient(110deg,#312721,#1e1b21)}
+.gradeBanner.good{background:linear-gradient(110deg,#1b3632,#171f23);border-color:#345b50}
+.gradeBanner.bad{background:linear-gradient(110deg,#3e202a,#25191f);border-color:#70404a}
+.gradeSeal{flex:none;background:#131318b0;border:1px solid currentColor;box-shadow:0 0 0 3px #15141688,inset 0 0 0 2px #151418,inset 0 0 0 3px #fff2;border-radius:50%;display:grid;place-items:center;height:49px;width:49px;font:700 24px Title,serif}
+.gradeBanner strong{font:600 20px Title,serif}
+.gradeBanner small{display:block;color:#bcb7b8;font-size:11px;letter-spacing:.65px}
+.gradeContext{margin-left:auto;text-align:right;color:#e7e0d7;font-size:13px}
+.gradeContext small{margin-top:4px}
+.duelChanges{gap:1px;background:#363137;border:1px solid #363137;border-top:0;border-radius:0 0 7px 7px;overflow:hidden}
+.deltaCell{background:#1b1b22;padding:10px 15px;min-width:0;font-variant-numeric:tabular-nums}
+.deltaCell div{font-size:13px;color:#e5dfe0}.deltaCell b{font-size:18px;margin-right:3px}
+.deltaCell.good b{color:#85e6b1}.deltaCell.bad b{color:#ff858d}.deltaCell.dim b{color:#b3afba}
+.deltaCell small{font-size:12px;margin-top:3px;color:#b5b2ba}
+.duelNotice{align-items:flex-start;font-size:12px;color:#eec596;line-height:1.45;margin:12px 0}
+.duelPrompt{margin:12px 0 8px;text-align:center;color:#c5bcb8;font-size:13px}
+#pickResult details{font-size:13px;margin:10px 0}
+#pickResult summary{font-size:13px}
+@media(prefers-reduced-motion:no-preference){.gradeSeal{animation:sealIn .28s ease-out both}@keyframes sealIn{from{transform:scale(.8) rotate(-12deg);opacity:.5}to{transform:none;opacity:1}}}
+@media(max-width:700px){#dialog:has(.duel) :is(.dialogBody,.dialogFoot,.dialogTop){padding:10px}.duelGrid{gap:9px}.itemFrame{padding:9px 10px}.frameHead{font-size:10px;gap:5px;letter-spacing:.35px}.frameHead .btntext,.cardMenu .ico{display:none}.itemIdentity{flex-wrap:wrap;gap:7px}.slotArt{width:37px;height:37px}.slotArt .ico{max-width:21px}.rollLine{font-size:11px;gap:4px}.duel .switcher button{width:31px;height:31px}.switcher{top:0}.duelSettings{gap:5px}.duelSettings label{font-size:10px}.duel select,.duel input,.duel textarea{font-size:12px;padding:6px}.cardMenu{gap:4px;flex-wrap:wrap}.duel .cardMenu button{padding:7px}.duelChanges{grid-template-columns:repeat(2,minmax(0,1fr))}.deltaCell{padding:9px}.deltaCell b{font-size:16px}.gradeBanner{flex-wrap:wrap;gap:9px;padding:10px}.gradeContext{width:100%;text-align:left}.gradeBanner strong{font-size:17px}.duel .rollEditor{grid-template-columns:1fr}.duel input{width:100%}.itemFrame [id^=edit] .row{flex-wrap:wrap}.duelGrid{margin-top:21px}}
+@media(max-width:430px){.duelSettings{grid-template-columns:1fr 1fr}.duelSettings label:last-child{grid-column:span 2;display:flex;align-items:center;gap:10px}.cardMenu select{width:100%;flex:auto}.cardMenu button{width:100%}.itemIdentity small{font-size:10px}.frameHead button{min-width:20px}.duel textarea{height:70px}.gradeSeal{width:40px;height:40px}.rollLine{flex-wrap:wrap;justify-content:space-between;gap:0 3px}.duelGrid{gap:6px}.itemFrame{padding:8px}.duel .frameHead{font-size:9px}}
