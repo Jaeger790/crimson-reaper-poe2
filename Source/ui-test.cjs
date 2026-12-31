@@ -77,5 +77,61 @@ console.log('Gear, path, attribute, and symbol checks passed.',symbols.size,'act
  assert.equal(JSON.stringify(build),beforeDuel);
  console.log('Gear comparison parser, deltas, grade and isolation checks passed.');
 }
+{
+ const round=x=>JSON.parse(JSON.stringify(x));
+ const seen=new Set();
+ const builds=[];
+ for(const prof of Object.keys(classes)){
+  for(const path of ['Base class',...pathsByClass[prof]]){
+   const b=starterBuild(prof);b.name=prof+' · '+path;
+   if(path==='Blood Mage')b.ascended=true;
+   else if(path!=='Base class')b.path={name:path,entries:[{label:'Example',key:'life',value:8}]};
+   const a=portraitInfo(prof,path);
+   assert(portraitSheets[a.sheet].startsWith('data:image/webp;base64,'));
+   assert.equal(a.name,path==='Base class'?prof:path);
+   seen.add(a.sheet+' '+a.position);
+   const copy=loadData(round(characterFile(b)));
+   assert.deepEqual(copy,round(b));
+   assert.equal(evaluate(copy).dps,evaluate(b).dps);
+   assert.equal(buildArt(copy),buildArt(b));
+   builds.push(b);
+  }
+ }
+ assert.equal(seen.size,36);
+ assert.equal(seen.size,portraitNames.length);
+ assert.equal(new Set(portraitSheets).size,4);
+ const original=validate(fresh('Blood surge'));
+ original.notes='omit_notes';original.name='Moon <img onerror> & frost';
+ original.gear['Main hand'].raw='omit_raw';
+ original.trial={Gloves:null};
+ original.stash=[{slot:'Helmet',item:{name:'omit_item',raw:'',notes:'',stats:{life:25},unread:[]}}];
+ profiles=[original,...builds];idx=5;B=profiles[idx];A=evaluate(B);
+ const snapshot=round(profiles);
+ const outputs=[];
+ const prevSave=saveFile;
+ try{
+   saveFile=(contents,name,type)=>outputs.push({contents,name,type});
+   act('saveBuild:0');act('saveRoute:0');act('saveSummary:0');act('saveAll');act('saveAll:2');
+ }finally{saveFile=prevSave}
+ assert.equal(outputs.length,5);
+ assert.deepEqual(loadData(JSON.parse(outputs[0].contents)),round(original));
+ assert.deepEqual(JSON.parse(outputs[1].contents).plans,original.tree);
+ assert(outputs[2].contents.includes('&lt;img onerror&gt; &amp; frost'));
+ assert(!/omit_notes|omit_item|omit_raw|<script/i.test(outputs[2].contents));
+ assert(outputs[2].contents.includes('data:image/webp;base64,'));
+ const backup=JSON.parse(outputs[3].contents);
+ assert.equal(outputs[3].contents,outputs[4].contents);
+ assert.equal(backup.active,idx);
+ assert.deepEqual(collectionCopies(backup,[]),snapshot);
+ const copies=collectionCopies(backup,profiles);
+ assert.equal(new Set([...profiles,...copies].map(b=>b.name)).size,2*profiles.length);
+ const bad=round(backup);bad.builds.at(-1).tree.normal.push('invalid');
+ assert.throws(()=>restoreCollection(bad));
+ assert.throws(()=>restoreCollection({...backup,active:-1}));
+ assert.deepEqual(round(profiles),snapshot);
+ assert.equal(B,profiles[5]);
+ assert.equal(idx,5);
+ console.log('36 unique portraits, single exports, bulk backup, duplicate names, privacy and invalid restore checks passed.');
+}
 console.log('Source assembly and view render checks passed.');
 `);

@@ -25,16 +25,12 @@ function loadData(data){
  if(data?.format==='crimson-reaper-atlas-1'||data?.plans?.normal){
  let o=clone(B);delete o.path;o.tree={normal:data.plans.normal.map(String),asc:(data.plans.asc||[]).map(String)};o.attrs=data.attrs||{};o.owned={normal:data.owned?.normal||0,asc:data.owned?.asc||0};o.profession=data.profession||'Witch';o.ascended=data.ascended??(o.profession==='Witch');if(data.path)o.path=data.path;o.mode='plan';o.name='Imported route · '+B.name.slice(0,55);return validate(o)
  }
- throw Error('Choose a Crimson Reaper character or Atlas route JSON. Path of Building codes and live accounts are not supported.')
+ throw Error('Choose a build, backup or Atlas route JSON. Path of Building codes and live accounts are not supported.')
 }
 function filename(s){return s.trim().replace(/[^A-Za-z0-9_-]+/g,'_').slice(0,60)||'Blood_Mage'}
-function download(route=false){
- const data=route?{format:'crimson-reaper-atlas-1',profession:profession(B),ascended:B.ascended,path:B.path,plans:B.tree,attrs:B.attrs,owned:B.owned}:{format:version,patch:'1.0',build:validate(B)};
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=filename(B.name)+(route?'_Atlas':'_VII')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$d.close()
-}
 $('file').onchange=async e=>{
  let f=e.target.files[0];e.target.value='';if(!f)return;
- try{check(f.size<4000000,'Choose a JSON file smaller than 4 MB.');let data=JSON.parse((await f.text()).replace(/^\uFEFF/,'')),b=loadData(data);if(profiles.some(x=>x.name===b.name))b.name=b.name.slice(0,58)+' · copy';add(b);toast([version,'crimson-reaper-5','crimson-reaper-6'].includes(data.format)?'Character imported as a new profile.':'Route imported into a copy of the current loadout.')}
+ try{check(f.size<=maxTransferBytes,'Choose a JSON file up to 32 MB.');let data=JSON.parse((await f.text()).replace(/^\uFEFF/,''));if(data?.format===collectionFormat)return restoreCollection(data);let b=loadData(data);if(profiles.some(x=>x.name===b.name))b.name=b.name.slice(0,58)+' · copy';add(b);toast([version,'crimson-reaper-5','crimson-reaper-6'].includes(data.format)?'Character imported as a new profile.':'Route imported into a copy of the current loadout.')}
  catch(err){dialog('Import failed',note(err.message,true)+'<p>Your current character is unchanged.</p>')}
 };
 function act(action){
@@ -52,15 +48,17 @@ function act(action){
  case 'model':guide='Model';goto('Guides');break;
  case 'fullMode':commit(b=>b.mode='plan');break;
  case 'duplicate':case 'copy':{let b=clone(profiles[arg===undefined?idx:+arg]);b.name=b.name.slice(0,55)+' · copy';add(b);toast('Editing a separate copy.');break}
- case 'new':dialog('New character','<label>Build name<input id="newName" placeholder="Name this build" maxlength="65"></label><label class="gap">Starting point<select id="newBase">'+opts([['empty','Blank Witch · Level 1'],...Object.keys(classes).map(k=>['class-'+k,k+' · '+starters[k][0]]),...Object.keys(DATA.options)],'class-Witch')+'</select></label>'+note('Presets include example equipment and linked gems. A blank Witch starts without gear, passives or gems.'),btn('Create build','create','plus','red'));break;
+ case 'new':newCharacter();break;
  case 'create':{let t=$('newBase').value,b=t.startsWith('class-')?starterBuild(t.slice(6)):fresh(t==='empty'?'Endgame':t,t==='empty');b.name=$('newName').value.trim()||b.name;add(b);break}
  case 'preset':add(fresh(arg));break;
  case 'open':switchTo(+arg);break;
  case 'remove':if(profiles.length===1)return toast('Keep at least one build.');if(confirm('Delete '+profiles[arg].name+' from this browser?')){profiles.splice(+arg,1);switchTo(idx>+arg?idx-1:Math.min(idx,profiles.length-1));goto('Builds')}break;
  case 'undo':if(undo.length){B=undo.pop();save();selected='';render();toast('Change undone.')}break;
- case 'export':dialog('Export character','<p>Full character JSON includes your tree, gear, stash, gems, progress, notes and encounter settings.</p>'+btn('Download full character','fullExport','download','red wide')+'<div class="hr"></div><p>For previous Crimson Reaper planners, save only the passive tree, attribute choices and progress.</p>'+btn('Download Atlas route','routeExport','waypoints','wide')+(location.protocol==='file:'?'':'<div class="hr"></div><p>Save the standalone app for offline use. Your characters travel separately in the JSON above.</p><a class="button wide" download="Crimson_Reaper_VIII.html" href="./index.html">Download offline builder</a>'));break;
- case 'fullExport':download();break;
- case 'routeExport':download(true);break;
+ case 'export':exportPanel(arg===undefined?idx:+arg);break;
+ case 'saveBuild':exportFile('build',+arg);break;
+ case 'saveRoute':exportFile('route',+arg);break;
+ case 'saveSummary':exportFile('summary',+arg);break;
+ case 'saveAll':exportFile('all');break;
  case 'import':$('file').click();break;
  case 'pickup':comparePickup(arg);break;
  case 'item':itemEdit(arg);break;

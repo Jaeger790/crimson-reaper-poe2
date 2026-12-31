@@ -103,7 +103,7 @@ function ascendancyPanel(){
  const options=['Base class',...pathsByClass[profession(B)]];
  let initial=specialization(B),draft=clone(B.path?.entries||[]),current=initial;
  const list=Object.keys(fields).filter(k=>!['weaponMin','weaponMax','baseCrit','aps','hitChance','rLvl','rStr','rDex','rInt'].includes(k));
- dialog('Ascendancy planner','<label>'+profession(B)+' specialization<select id="specialize">'+opts(options,initial)+'</select></label><div id="ascPreview" class="gap"></div><div id="ascForm"></div>',btn('Apply ascendancy','setPath','check','red'));
+ dialog('Ascendancy planner','<label>'+profession(B)+' specialization<select id="specialize">'+opts(options,initial)+'</select></label><div class="portraitChoices" id="pathPicker" role="group" aria-label="Ascendancy portraits"></div><div id="ascPreview" class="gap"></div><div id="ascForm"></div>',btn('Apply ascendancy','setPath','check','red'));
  function read(){
   draft=[...$d.querySelectorAll('.ascRow')].map(node=>({label:node.querySelector('input').value,key:node.querySelector('select').value,value:+node.querySelector('[type=number]').value}));
  }
@@ -129,6 +129,7 @@ function ascendancyPanel(){
   }
   preview();
  }
+ portraitPicker('pathPicker',options.map(k=>[k,k==='Base class'?profession(B):k,profession(B),k]),'specialize');
  $('specialize').onchange=e=>{current=e.target.value;draft=current===initial?clone(B.path?.entries||[]):[];redraw()};
  $d.querySelector('[data-do="setPath"]').onclick=()=>{let el=$d.querySelector(':invalid');if(el)return el.reportValidity();commit(update,'Ascendancy updated')};redraw()
 }
